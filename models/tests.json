@@ -1,0 +1,79 @@
+[
+  { "model": "staging.stg_stores", "test": "unique", "columns": ["store_key"] },
+  { "model": "staging.stg_products", "test": "unique", "columns": ["sku"] },
+  { "model": "staging.stg_price_history", "test": "unique", "columns": ["sku", "effective_date"] },
+  { "model": "staging.stg_product_sales", "test": "unique", "columns": ["store_key", "week_ending", "sku", "price_type", "line_type"] },
+  { "model": "staging.stg_till_summary", "test": "unique", "columns": ["store_key", "trading_date"] },
+
+  { "model": "core.as_of", "test": "not_null", "columns": ["as_of_date"] },
+
+  { "model": "core.dim_store", "test": "unique", "columns": ["store_key"] },
+  { "model": "core.dim_store", "test": "unique", "columns": ["store_name"] },
+  { "model": "core.dim_store", "test": "not_null", "columns": ["store_key", "store_name", "region", "format", "channel"] },
+  { "model": "core.dim_store", "test": "accepted_values", "column": "region", "values": ["North", "Central", "Coast", "(not a shop)"] },
+  { "model": "core.dim_store", "test": "accepted_values", "column": "channel", "values": ["Shop", "Online"] },
+
+  { "model": "core.dim_supplier", "test": "unique", "columns": ["supplier_key"] },
+  { "model": "core.dim_supplier", "test": "unique", "columns": ["supplier_name"] },
+  { "model": "core.dim_supplier", "test": "not_null", "columns": ["supplier_key", "supplier_name"] },
+
+  { "model": "core.bridge_sku", "test": "unique", "columns": ["sku"] },
+  { "model": "core.bridge_sku", "test": "not_null", "columns": ["sku", "product_key", "supplier_key", "barcode", "active_from"] },
+  { "model": "core.bridge_sku", "test": "relationship", "column": "product_key", "to": "core.dim_product", "toColumn": "product_key" },
+  { "model": "core.bridge_sku", "test": "relationship", "column": "supplier_key", "to": "core.dim_supplier", "toColumn": "supplier_key" },
+  { "model": "core.bridge_sku", "test": "sql", "name": "chains_two_deep_at_most", "path": "models/tests/chains_two_deep_at_most.sql" },
+
+  { "model": "core.dim_product", "test": "unique", "columns": ["product_key"] },
+  { "model": "core.dim_product", "test": "unique", "columns": ["product_name"] },
+  { "model": "core.dim_product", "test": "not_null", "columns": ["product_key", "product_name", "department", "status"] },
+  { "model": "core.dim_product", "test": "accepted_values", "column": "department", "values": ["Dog food", "Cat food", "Treats & chews", "Small animal", "Wild bird", "Accessories", "Seasonal"] },
+  { "model": "core.dim_product", "test": "accepted_values", "column": "brand_type", "values": ["Own label", "Branded"] },
+
+  { "model": "core.product_price", "test": "unique", "columns": ["sku", "valid_from"] },
+  { "model": "core.product_price", "test": "not_null", "columns": ["sku", "valid_from", "valid_to", "retail_ex_vat", "full_price_ex_vat", "cost_price"] },
+  { "model": "core.product_price", "test": "relationship", "column": "sku", "to": "core.bridge_sku", "toColumn": "sku" },
+
+  { "model": "core.week_parts", "test": "unique", "columns": ["store_key", "week_ending", "period_end"] },
+  { "model": "core.week_parts", "test": "sql", "name": "week_parts_add_to_one", "path": "models/tests/week_parts_add_to_one.sql" },
+
+  { "model": "core.fact_sales", "test": "unique", "columns": ["period_end", "store_key", "sku", "price_type", "line_type"] },
+  { "model": "core.fact_sales", "test": "not_null", "columns": ["period_end", "week_ending", "store_key", "product_key", "sku", "price_type", "line_type", "units", "net_sales", "cost", "gross_margin"] },
+  { "model": "core.fact_sales", "test": "relationship", "column": "store_key", "to": "core.dim_store", "toColumn": "store_key" },
+  { "model": "core.fact_sales", "test": "relationship", "column": "product_key", "to": "core.dim_product", "toColumn": "product_key" },
+  { "model": "core.fact_sales", "test": "relationship", "column": "supplier_key", "to": "core.dim_supplier", "toColumn": "supplier_key" },
+  { "model": "core.fact_sales", "test": "accepted_values", "column": "price_type", "values": ["Full price", "Promotion", "Staff", "Clearance"] },
+  { "model": "core.fact_sales", "test": "accepted_values", "column": "line_type", "values": ["Sale", "Refund"] },
+  { "model": "core.fact_sales", "test": "sql", "name": "sales_tie_to_tills", "path": "models/tests/sales_tie_to_tills.sql" },
+  { "model": "core.fact_sales", "test": "sql", "name": "no_sales_when_shop_closed", "path": "models/tests/no_sales_when_shop_closed.sql" },
+  { "model": "core.fact_sales", "test": "sql", "name": "month_split_loses_nothing", "path": "models/tests/month_split_loses_nothing.sql" },
+  { "model": "core.fact_sales", "test": "sql", "name": "department_keys_under_three_percent", "path": "models/tests/department_keys_under_three_percent.sql" },
+
+  { "model": "core.fact_po_line", "test": "unique", "columns": ["po_line_id"] },
+  { "model": "core.fact_po_line", "test": "not_null", "columns": ["po_line_id", "order_date", "due_date", "supplier_key", "product_key", "deliver_to", "qty_ordered", "lead_time_days"] },
+  { "model": "core.fact_po_line", "test": "relationship", "column": "supplier_key", "to": "core.dim_supplier", "toColumn": "supplier_key" },
+  { "model": "core.fact_po_line", "test": "relationship", "column": "product_key", "to": "core.dim_product", "toColumn": "product_key" },
+  { "model": "core.fact_po_line", "test": "accepted_values", "column": "deliver_to", "values": ["North drop", "Central drop", "Coast drop", "Web warehouse"] },
+  { "model": "core.fact_po_line", "test": "sql", "name": "deliveries_have_orders", "path": "models/tests/deliveries_have_orders.sql" },
+  { "model": "core.fact_po_line", "test": "sql", "name": "due_dates_mostly_sound", "path": "models/tests/due_dates_mostly_sound.sql" },
+
+  { "model": "mart.fact_shop_day", "test": "unique", "columns": ["trading_date", "store_key"] },
+  { "model": "mart.fact_shop_day", "test": "not_null", "columns": ["trading_date", "store_key", "weekday", "weekday_no", "transactions", "takings", "budget_takings"] },
+  { "model": "mart.fact_shop_day", "test": "relationship", "column": "store_key", "to": "core.dim_store", "toColumn": "store_key" },
+  { "model": "mart.fact_shop_day", "test": "accepted_values", "column": "weekday", "values": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
+  { "model": "mart.fact_shop_day", "test": "sql", "name": "z_read_for_every_open_shop", "path": "models/tests/z_read_for_every_open_shop.sql" },
+  { "model": "mart.fact_shop_day", "test": "sql", "name": "like_for_like_needs_both_years", "path": "models/tests/like_for_like_needs_both_years.sql" },
+  { "model": "mart.fact_shop_day", "test": "sql", "name": "budget_adds_up", "path": "models/tests/budget_adds_up.sql" },
+
+  { "model": "mart.fact_stock_position", "test": "unique", "columns": ["position_date", "store_key", "sku"] },
+  { "model": "mart.fact_stock_position", "test": "not_null", "columns": ["position_date", "store_key", "product_key", "sku", "supplier_key", "is_ranged", "on_hand_units", "stock_cost", "in_stock_flag", "out_flag", "rate_of_sale"] },
+  { "model": "mart.fact_stock_position", "test": "relationship", "column": "store_key", "to": "core.dim_store", "toColumn": "store_key" },
+  { "model": "mart.fact_stock_position", "test": "relationship", "column": "product_key", "to": "core.dim_product", "toColumn": "product_key" },
+  { "model": "mart.fact_stock_position", "test": "relationship", "column": "supplier_key", "to": "core.dim_supplier", "toColumn": "supplier_key" },
+  { "model": "mart.fact_stock_position", "test": "sql", "name": "stock_never_negative", "path": "models/tests/stock_never_negative.sql" },
+  { "model": "mart.fact_stock_position", "test": "sql", "name": "negative_book_stock_is_rare", "path": "models/tests/negative_book_stock_is_rare.sql" },
+
+  { "model": "mart.fact_range_week", "test": "unique", "columns": ["week_ending", "product_key"] },
+  { "model": "mart.fact_range_week", "test": "not_null", "columns": ["week_ending", "product_key", "supplier_key", "units_bought", "units_sold_full_price", "units_sold_clearance"] },
+  { "model": "mart.fact_range_week", "test": "relationship", "column": "product_key", "to": "core.dim_product", "toColumn": "product_key" },
+  { "model": "mart.fact_range_week", "test": "sql", "name": "seasonal_buys_match_orders", "path": "models/tests/seasonal_buys_match_orders.sql" }
+]
