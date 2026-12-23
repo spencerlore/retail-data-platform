@@ -1,0 +1,20 @@
+{
+  "source": "pos",
+  "table": "till_summary",
+  "system": "till end of day report (the Z-read)",
+  "description": "One row per shop per day it traded: what the tills took and how many transactions. There is no row for a day a shop was shut.",
+  "owner": "fd",
+  "cadence": "daily",
+  "mode": "append",
+  "key": ["store_no", "trading_date"],
+  "staleAfterDays": 2,
+  "columns": [
+    { "name": "store_no", "type": "VARCHAR", "required": true, "description": "Shop number, three digits with leading zeros." },
+    { "name": "trading_date", "type": "DATE", "required": true, "description": "The day the tills were open." },
+    { "name": "transactions", "type": "BIGINT", "required": true, "description": "Till transactions that day. The nearest thing there is to a count of customers." },
+    { "name": "takings", "type": "DECIMAL(18,2)", "required": true, "description": "Everything the tills took, including VAT, gift cards and carrier bags, after refunds." },
+    { "name": "non_merchandise", "type": "DECIMAL(18,2)", "required": true, "description": "The part of takings that was gift cards sold and carrier bags." },
+    { "name": "over_short", "type": "DECIMAL(18,2)", "description": "Cash counted less cash expected. Positive is over." },
+    { "name": "tills_reporting", "type": "BIGINT", "description": "How many tills sent a Z-read." }
+  ]
+}

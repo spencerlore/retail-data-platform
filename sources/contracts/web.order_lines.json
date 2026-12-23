@@ -1,0 +1,24 @@
+{
+  "source": "web",
+  "table": "order_lines",
+  "system": "online store order export",
+  "description": "Lines of website orders, sent on the day a line is created and again each time its status changes. The latest row for a line is the one that stands.",
+  "owner": "md",
+  "cadence": "daily",
+  "mode": "upsert",
+  "key": ["order_line_id"],
+  "columns": [
+    { "name": "order_line_id", "type": "VARCHAR", "required": true, "description": "Order number and line number." },
+    { "name": "order_id", "type": "VARCHAR", "required": true, "description": "Order number." },
+    { "name": "ordered_at", "type": "TIMESTAMP", "required": true, "description": "When the order was placed." },
+    { "name": "customer_ref", "type": "VARCHAR", "pii": true, "description": "The website's reference for the customer. It identifies a person, so it is marked as personal data and is not carried past staging." },
+    { "name": "barcode", "type": "VARCHAR", "required": true, "description": "Barcode of the product, or DELIVERY for a delivery charge. The website does not hold stock numbers." },
+    { "name": "quantity", "type": "BIGINT", "required": true, "description": "Units on the line." },
+    { "name": "line_amount", "type": "DECIMAL(18,2)", "required": true, "description": "Quantity at the website price, including VAT, before any discount code." },
+    { "name": "discount_amount", "type": "DECIMAL(18,2)", "required": true, "description": "Discount code value taken off the line, including VAT." },
+    { "name": "vat_amount", "type": "DECIMAL(18,2)", "required": true, "description": "VAT in what the customer paid." },
+    { "name": "status", "type": "VARCHAR", "required": true, "accepted": ["placed", "dispatched", "cancelled", "returned"], "description": "Where the line has got to." },
+    { "name": "dispatched_date", "type": "DATE", "description": "The day it left the warehouse. Empty until it does." },
+    { "name": "returned_date", "type": "DATE", "description": "The day it came back, if it did." }
+  ]
+}

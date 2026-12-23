@@ -1,0 +1,23 @@
+{
+  "source": "stock",
+  "table": "products",
+  "system": "stock system product file",
+  "description": "One row per stock number, sent again whenever it changes. A product that moves to another supplier gets a new stock number.",
+  "owner": "buy",
+  "cadence": "on change",
+  "mode": "upsert",
+  "key": ["sku"],
+  "columns": [
+    { "name": "sku", "type": "VARCHAR", "required": true, "description": "Stock number." },
+    { "name": "description", "type": "VARCHAR", "required": true, "description": "The product as it is written on the shelf label." },
+    { "name": "department", "type": "VARCHAR", "required": true, "accepted": ["Dog food", "Cat food", "Treats & chews", "Small animal", "Wild bird", "Accessories", "Seasonal"], "description": "Buying department." },
+    { "name": "supplier_code", "type": "VARCHAR", "required": true, "description": "Who this stock number is bought from." },
+    { "name": "supplier_name", "type": "VARCHAR", "required": true, "description": "The supplier's name as typed on this row. Spellings vary from row to row." },
+    { "name": "barcode", "type": "VARCHAR", "required": true, "description": "The barcode on the pack. It stays the same when the stock number changes." },
+    { "name": "own_label", "type": "VARCHAR", "required": true, "accepted": ["Y", "N"], "description": "Y for Tibb's Own." },
+    { "name": "seasonal_range", "type": "VARCHAR", "description": "The one-buy range the line was bought for, e.g. Christmas 2025. Empty for the core range." },
+    { "name": "vat_rate", "type": "DOUBLE", "required": true, "description": "0.20, or 0.00 for wild bird food." },
+    { "name": "status", "type": "VARCHAR", "required": true, "accepted": ["active", "discontinued"], "description": "Whether the stock number is still bought." },
+    { "name": "replaces_sku", "type": "VARCHAR", "description": "The stock number this one took over from. Not always filled in." }
+  ]
+}

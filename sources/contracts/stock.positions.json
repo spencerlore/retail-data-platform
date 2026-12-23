@@ -1,0 +1,18 @@
+{
+  "source": "stock",
+  "table": "positions",
+  "system": "stock system nightly position",
+  "description": "Book stock of each line at each location at the end of a day. Only lines that are ranged there or have stock are listed. The system keeps Sunday nights for ever and other nights for a week.",
+  "owner": "ops",
+  "cadence": "daily",
+  "mode": "append",
+  "key": ["position_date", "location_code", "sku"],
+  "staleAfterDays": 2,
+  "columns": [
+    { "name": "position_date", "type": "DATE", "required": true, "description": "The night the position was taken." },
+    { "name": "location_code", "type": "VARCHAR", "required": true, "description": "L and the shop number without leading zeros (L7), or DC1 for the website's warehouse." },
+    { "name": "sku", "type": "VARCHAR", "required": true, "description": "Stock number." },
+    { "name": "on_hand", "type": "BIGINT", "required": true, "description": "Book stock in units. It can be negative, and it jumps on stocktake nights." },
+    { "name": "ranged", "type": "VARCHAR", "required": true, "accepted": ["Y", "N"], "description": "Y when the location is meant to stock the line." }
+  ]
+}

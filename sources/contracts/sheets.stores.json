@@ -1,0 +1,19 @@
+{
+  "source": "sheets",
+  "table": "stores",
+  "system": "shop list spreadsheet",
+  "description": "Every shop the company has had, with its region, format, size and the days it opened and closed. The website is not on it.",
+  "owner": "md",
+  "cadence": "on change",
+  "mode": "snapshot",
+  "key": ["store_no"],
+  "columns": [
+    { "name": "store_no", "type": "VARCHAR", "required": true, "description": "Shop number, three digits with leading zeros." },
+    { "name": "store_name", "type": "VARCHAR", "required": true, "description": "The town or retail park the shop is known by." },
+    { "name": "region", "type": "VARCHAR", "required": true, "accepted": ["North", "Central", "Coast"], "description": "Which regional manager and which delivery drop the shop belongs to." },
+    { "name": "format", "type": "VARCHAR", "required": true, "accepted": ["High street", "Retail park"], "description": "The kind of site." },
+    { "name": "sq_ft", "type": "BIGINT", "description": "Sales floor in square feet." },
+    { "name": "opened_date", "type": "DATE", "required": true, "description": "First day of trading." },
+    { "name": "closed_date", "type": "DATE", "description": "Last day of trading, for a shop that has shut." }
+  ]
+}

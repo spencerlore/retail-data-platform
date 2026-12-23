@@ -1,0 +1,22 @@
+{
+  "source": "stock",
+  "table": "po_lines",
+  "system": "stock system purchasing module",
+  "description": "Lines of purchase orders, sent when a line is raised and again when goods are booked in. A part delivery overwrites the quantity and date received.",
+  "owner": "ops",
+  "cadence": "daily",
+  "mode": "upsert",
+  "key": ["po_line_id"],
+  "columns": [
+    { "name": "po_line_id", "type": "VARCHAR", "required": true, "description": "Order number and line number." },
+    { "name": "supplier_code", "type": "VARCHAR", "required": true, "description": "Who the order is with." },
+    { "name": "sku", "type": "VARCHAR", "required": true, "description": "Stock number ordered." },
+    { "name": "deliver_to", "type": "VARCHAR", "required": true, "accepted": ["N", "C", "K", "DC1"], "description": "Where it is delivered: the North, Central or Coast drop that the vans feed shops from, or the website's warehouse." },
+    { "name": "order_date", "type": "DATE", "required": true, "description": "The day the order was raised." },
+    { "name": "due_date", "type": "DATE", "required": true, "description": "The day the supplier promised. Keyed by hand, and now and then it is wrong." },
+    { "name": "received_date", "type": "DATE", "description": "The day goods were last booked in against the line." },
+    { "name": "qty_ordered", "type": "BIGINT", "required": true, "description": "Units ordered." },
+    { "name": "qty_received", "type": "BIGINT", "required": true, "description": "Units booked in so far." },
+    { "name": "status", "type": "VARCHAR", "required": true, "accepted": ["open", "part", "received", "cancelled"], "description": "Where the line has got to." }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "source": "stock",
+  "table": "price_history",
+  "system": "stock system price file",
+  "description": "Every shelf price and cost price a stock number has had, with the Monday it took effect. A wrong entry is corrected by a later row for the same date.",
+  "owner": "buy",
+  "cadence": "on change",
+  "mode": "append",
+  "key": ["sku", "effective_date", "entered_at"],
+  "columns": [
+    { "name": "sku", "type": "VARCHAR", "required": true, "description": "Stock number." },
+    { "name": "effective_date", "type": "DATE", "required": true, "description": "The day the price starts. Always a Monday." },
+    { "name": "entered_at", "type": "TIMESTAMP", "required": true, "description": "When the row was keyed. For one stock number and date, the latest entry stands." },
+    { "name": "retail_price", "type": "DECIMAL(18,2)", "required": true, "description": "Shelf price including VAT." },
+    { "name": "cost_price", "type": "DECIMAL(18,2)", "required": true, "description": "What the supplier charges for one unit, excluding VAT." },
+    { "name": "reason", "type": "VARCHAR", "required": true, "accepted": ["new line", "price change", "supplier change", "clearance", "correction"], "description": "Why the price was entered." }
+  ]
+}

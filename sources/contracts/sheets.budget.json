@@ -1,0 +1,15 @@
+{
+  "source": "sheets",
+  "table": "budget",
+  "system": "budget spreadsheet",
+  "description": "The takings each shop is budgeted to make each week, for 2025 and 2026. There is no budget for the website.",
+  "owner": "fd",
+  "cadence": "on change",
+  "mode": "snapshot",
+  "key": ["store_no", "week_commencing"],
+  "columns": [
+    { "name": "store_no", "type": "BIGINT", "required": true, "description": "Shop number as a plain number: 7, not 007." },
+    { "name": "week_commencing", "type": "DATE", "required": true, "description": "The Monday the week starts on." },
+    { "name": "budget_takings", "type": "DECIMAL(18,2)", "required": true, "description": "Budgeted takings for the week, including VAT." }
+  ]
+}

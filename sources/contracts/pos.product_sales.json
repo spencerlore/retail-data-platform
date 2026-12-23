@@ -1,0 +1,22 @@
+{
+  "source": "pos",
+  "table": "product_sales",
+  "system": "till back office weekly product report",
+  "description": "What each shop sold of each product in a week, by price type, with refunds on their own rows. A week runs Monday to Sunday and the file comes on the Monday after.",
+  "owner": "fd",
+  "cadence": "weekly",
+  "mode": "append",
+  "key": ["store_no", "week_ending", "sku", "price_type", "line_type"],
+  "staleAfterDays": 8,
+  "columns": [
+    { "name": "store_no", "type": "VARCHAR", "required": true, "description": "Shop number as the tills write it, three digits with leading zeros: 007." },
+    { "name": "week_ending", "type": "DATE", "required": true, "description": "The Sunday the week ends on." },
+    { "name": "sku", "type": "VARCHAR", "required": true, "description": "Stock number of the product sold, or DK01 to DK07 when the sale was rung on a department key." },
+    { "name": "price_type", "type": "VARCHAR", "required": true, "accepted": ["FULL", "PROMO", "STAFF"], "description": "How the till priced it. Clearance is not marked: it shows as FULL at the lower shelf price." },
+    { "name": "line_type", "type": "VARCHAR", "required": true, "accepted": ["SALE", "REFUND"], "description": "A sale, or a refund given at this shop that week." },
+    { "name": "units", "type": "BIGINT", "required": true, "description": "Units sold or refunded. Always positive; line_type says which way." },
+    { "name": "gross_amount", "type": "DECIMAL(18,2)", "required": true, "description": "Units at the shelf price, including VAT, before any till discount." },
+    { "name": "discount_amount", "type": "DECIMAL(18,2)", "required": true, "description": "Promotion or staff discount taken off at the till, including VAT." },
+    { "name": "vat_amount", "type": "DECIMAL(18,2)", "required": true, "description": "VAT in what the customer paid." }
+  ]
+}
