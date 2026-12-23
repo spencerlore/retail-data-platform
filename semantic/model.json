@@ -1,0 +1,104 @@
+{
+  "facts": [
+    {
+      "name": "sales",
+      "table": "core.fact_sales",
+      "label": "Sales",
+      "grain": "one row per week part, selling location, stock number, price type and sale or refund",
+      "time": "period_end",
+      "description": "Product sales from the tills and the website, before VAT. A week that crosses a month end is split in two.",
+      "joins": [
+        { "table": "core.dim_store", "on": "f.store_key = d.store_key" },
+        { "table": "core.dim_product", "on": "f.product_key = d.product_key" },
+        { "table": "core.dim_supplier", "on": "f.supplier_key = d.supplier_key" }
+      ]
+    },
+    {
+      "name": "trading",
+      "table": "mart.fact_shop_day",
+      "label": "Shop trading days",
+      "grain": "one row per shop per day it traded",
+      "time": "trading_date",
+      "description": "What each shop's tills took each day, with the same weekday a year earlier and the day's share of the budget.",
+      "joins": [{ "table": "core.dim_store", "on": "f.store_key = d.store_key" }]
+    },
+    {
+      "name": "stock",
+      "table": "mart.fact_stock_position",
+      "label": "Stock positions",
+      "grain": "one row per night kept, place and stock number",
+      "time": "position_date",
+      "description": "Book stock on every Sunday night, and on each night since the last one.",
+      "joins": [
+        { "table": "core.dim_store", "on": "f.store_key = d.store_key" },
+        { "table": "core.dim_product", "on": "f.product_key = d.product_key" },
+        { "table": "core.dim_supplier", "on": "f.supplier_key = d.supplier_key" }
+      ]
+    },
+    {
+      "name": "purchasing",
+      "table": "core.fact_po_line",
+      "label": "Purchase order lines",
+      "grain": "one row per purchase order line",
+      "time": "due_date",
+      "description": "What was ordered from suppliers, when it was promised and when it came.",
+      "joins": [
+        { "table": "core.dim_supplier", "on": "f.supplier_key = d.supplier_key" },
+        { "table": "core.dim_product", "on": "f.product_key = d.product_key" }
+      ]
+    },
+    {
+      "name": "ranges",
+      "table": "mart.fact_range_week",
+      "label": "Seasonal range weeks",
+      "grain": "one row per seasonal product per week something happened",
+      "time": "week_ending",
+      "description": "Units delivered and sold for the one-buy seasonal ranges, week by week.",
+      "joins": [
+        { "table": "core.dim_product", "on": "f.product_key = d.product_key" },
+        { "table": "core.dim_supplier", "on": "f.supplier_key = d.supplier_key" }
+      ]
+    }
+  ],
+  "dimensions": [
+    { "name": "store", "label": "Shop", "kind": "category", "table": "core.dim_store", "column": "store_name", "description": "The shop, by the name it goes by. The website is listed as one more.", "synonyms": ["shops", "stores", "branch", "branches", "outlet"] },
+    { "name": "region", "label": "Region", "kind": "category", "table": "core.dim_store", "column": "region", "description": "North, Central or Coast. The website is in none of them.", "synonyms": ["area", "regions"] },
+    { "name": "format", "label": "Shop format", "kind": "category", "table": "core.dim_store", "column": "format", "description": "High street or Retail park.", "synonyms": ["format", "type of shop"] },
+    { "name": "channel", "label": "Channel", "kind": "category", "table": "core.dim_store", "column": "channel", "description": "Shop or Online.", "synonyms": ["sales channel"] },
+    { "name": "product", "label": "Product", "kind": "category", "table": "core.dim_product", "column": "product_name", "description": "The thing on the shelf, whatever stock numbers it has had.", "synonyms": ["line", "lines", "item", "sku", "best sellers"] },
+    { "name": "department", "label": "Department", "kind": "category", "table": "core.dim_product", "column": "department", "description": "The buying department a product belongs to.", "synonyms": ["category", "dept"] },
+    { "name": "brand_type", "label": "Brand type", "kind": "category", "table": "core.dim_product", "column": "brand_type", "description": "Whether a product is Tibb's Own or somebody else's brand.", "synonyms": ["own brand", "private label", "own label or branded"] },
+    { "name": "range", "label": "Range", "kind": "category", "table": "core.dim_product", "column": "range", "description": "Core, or the one-buy seasonal range a product was bought for.", "synonyms": ["season", "collection", "seasonal range", "ranges"] },
+    { "name": "supplier", "label": "Supplier", "kind": "category", "table": "core.dim_supplier", "column": "supplier_name", "description": "Who the goods are bought from.", "synonyms": ["vendor", "manufacturer", "suppliers"] },
+    { "name": "price_type", "label": "Price type", "kind": "category", "table": "sales", "column": "price_type", "description": "Full price, Promotion, Staff or Clearance.", "synonyms": ["type of price", "pricing"] },
+    { "name": "weekday", "label": "Day of week", "kind": "category", "table": "trading", "column": "weekday", "sortBy": "weekday_no", "description": "Monday to Sunday.", "synonyms": ["day of the week", "busiest day", "weekdays"] },
+    { "name": "delivery_drop", "label": "Delivered to", "kind": "category", "table": "purchasing", "column": "deliver_to", "description": "Where a purchase order was delivered: one of the three regional drops, or the website's warehouse.", "synonyms": ["drop point", "depot", "where it was going"] }
+  ],
+  "measures": [
+    { "name": "net_sales", "label": "Net sales (ex VAT)", "format": "currency", "type": "sum", "fact": "sales", "expr": "f.net_sales", "description": "What customers paid for goods, before VAT, after discounts and refunds, in shops and online.", "synonyms": ["sales", "revenue", "turnover", "we sell", "do we sell", "we sold", "did we sell"], "glossary": "sales", "good": "up" },
+    { "name": "units", "label": "Units sold", "format": "integer", "type": "sum", "fact": "sales", "expr": "f.units", "description": "Units sold, less units refunded.", "synonyms": ["volume", "quantity sold"], "good": "up" },
+    { "name": "gross_margin", "label": "Gross margin (£, before rebates)", "format": "currency", "type": "sum", "fact": "sales", "expr": "f.gross_margin", "description": "Net sales less what the goods cost at the cost price in force that week, before supplier rebates and stock losses.", "synonyms": ["gross profit", "profit", "cash margin", "front margin"], "glossary": "gross-margin", "good": "up" },
+    { "name": "margin_rate", "label": "Margin %", "format": "percent", "type": "ratio", "numerator": "gross_margin", "denominator": "net_sales", "description": "Gross margin as a share of net sales.", "synonyms": ["margin", "margin percent", "profitability"], "glossary": "gross-margin", "good": "up" },
+    { "name": "markdown_value", "label": "Markdowns", "format": "currency", "type": "sum", "fact": "sales", "expr": "f.markdown_value", "description": "What clearance gave away: units sold on clearance, times the gap between the last full price and the clearance price, before VAT.", "synonyms": ["markdown", "reductions", "marked down", "cost of clearance"], "glossary": "markdown", "good": "down" },
+    { "name": "takings", "label": "Takings (inc VAT)", "format": "currency", "type": "sum", "fact": "trading", "expr": "f.takings", "description": "What the shops' tills took for goods, including VAT: the Z-read less gift cards and carrier bags.", "synonyms": ["till takings", "did we take", "we took", "we take"], "glossary": "takings", "good": "up" },
+    { "name": "transactions", "label": "Customers (transactions)", "format": "integer", "type": "sum", "fact": "trading", "expr": "f.transactions", "description": "Till transactions in the shops. The nearest thing there is to a count of customers.", "synonyms": ["baskets", "customer count", "busy"], "glossary": "customers", "good": "up" },
+    { "name": "atv", "label": "Average transaction value", "format": "currency", "type": "ratio", "numerator": "takings", "denominator": "transactions", "description": "Takings divided by transactions: what the average customer spends at the till.", "synonyms": ["average basket", "average spend", "basket value", "spend per customer"], "glossary": "atv", "good": "up" },
+    { "name": "lfl_variance", "label": "Up or down on last year (£)", "format": "currency", "type": "sum", "fact": "trading", "expr": "f.takings - f.takings_ly", "where": "f.is_lfl", "description": "Takings less takings on the same weekday a year earlier, counting only days a shop traded in both years.", "synonyms": ["down on last year", "up on last year", "against last year", "variance on last year", "like for like variance"], "glossary": "like-for-like", "good": "up" },
+    { "name": "lfl_base", "label": "Like-for-like base", "format": "currency", "type": "sum", "fact": "trading", "expr": "f.takings_ly", "where": "f.is_lfl", "description": "Last year's takings on the days that count for like-for-like. It is what like-for-like growth is a share of." },
+    { "name": "lfl_growth", "label": "Like-for-like growth", "format": "percent", "type": "ratio", "numerator": "lfl_variance", "denominator": "lfl_base", "description": "Shops open a year, against the same days last year. The website is left out.", "synonyms": ["like for like", "lfl", "l4l", "same-store", "same store growth", "year on year"], "glossary": "like-for-like", "good": "up", "sort": "asc" },
+    { "name": "budget", "label": "Budget", "format": "currency", "type": "sum", "fact": "trading", "expr": "f.budget_takings", "description": "Budgeted takings for the shops, including VAT, spread over the days of each week.", "synonyms": ["plan", "target", "budgeted takings"], "glossary": "budget" },
+    { "name": "vs_budget", "label": "Against budget", "format": "percent", "type": "derived", "expr": "{takings} / {budget} - 1", "description": "How far takings are above or below budget, as a share of budget.", "synonyms": ["vs budget", "versus budget", "on budget", "budget variance", "against plan"], "glossary": "budget", "good": "up", "sort": "asc" },
+    { "name": "availability", "label": "Availability", "format": "percent", "type": "avg", "fact": "stock", "expr": "f.in_stock_flag", "where": "f.is_week_end and f.is_ranged", "description": "Of the lines each shop should have, the share in stock on Sunday night.", "synonyms": ["on shelf availability", "shelf availability", "instock"], "glossary": "availability", "good": "up", "sort": "asc" },
+    { "name": "lines_out", "label": "Lines out of stock now", "format": "integer", "type": "sum", "fact": "stock", "expr": "f.out_flag", "where": "f.is_ranged and f.out_flag = 1", "time": "last", "description": "Ranged lines with nothing on the shelf at the latest stock position, counted once for each place that is out.", "synonyms": ["out of stock", "oos", "stockouts", "gaps", "empty shelves", "out of"], "glossary": "out-of-stock", "good": "down" },
+    { "name": "lost_sales", "label": "Lost sales (estimate)", "format": "currency", "type": "sum", "fact": "stock", "expr": "f.lost_sales_est", "description": "What the gaps cost: for each line out on a Sunday night, a week of its normal sales at full price, before VAT.", "synonyms": ["sales lost", "missed sales", "cost of gaps", "gaps costing"], "glossary": "lost-sales", "good": "down" },
+    { "name": "stock_value", "label": "Stock at cost", "format": "currency", "type": "sum", "fact": "stock", "expr": "f.stock_cost", "time": "last", "description": "Book stock at the latest position, valued at cost price.", "synonyms": ["stock", "inventory", "stock holding", "tied up in stock"], "glossary": "book-stock" },
+    { "name": "weekly_cost_of_sales", "label": "Weekly cost of sales (run rate)", "format": "currency", "type": "sum", "fact": "stock", "expr": "f.cost_rate_week", "time": "last", "description": "What a week's sales cost at the rate lines have been selling over the last four weeks. It is what weeks' cover is measured against." },
+    { "name": "weeks_cover", "label": "Weeks' cover", "format": "number", "type": "ratio", "numerator": "stock_value", "denominator": "weekly_cost_of_sales", "description": "How many weeks the stock would last at the rate it has been selling.", "synonyms": ["cover", "weeks of stock", "stock cover"], "glossary": "cover", "sort": "asc" },
+    { "name": "otif", "label": "On time in full (OTIF)", "format": "percent", "type": "avg", "fact": "purchasing", "expr": "f.otif_flag", "where": "f.is_due and f.date_ok", "description": "Share of order lines due that were received in full by the date the supplier promised.", "synonyms": ["on time", "supplier performance", "deliver on time and in full"], "glossary": "otif", "good": "up", "sort": "asc" },
+    { "name": "late_lines", "label": "Late order lines", "format": "integer", "type": "sum", "fact": "purchasing", "expr": "f.late_flag", "where": "f.date_ok", "description": "Order lines whose due date has passed without the full quantity being received by it.", "synonyms": ["late", "late deliveries", "delays", "overdue"], "good": "down" },
+    { "name": "supplier_lead_time", "label": "Supplier lead time", "format": "days", "type": "avg", "fact": "purchasing", "expr": "f.lead_time_days", "where": "f.is_due and f.date_ok", "description": "Days from raising an order line to receiving it. A line still outstanding counts up to the latest day there is data for.", "synonyms": ["lead time", "lead times", "days to deliver"], "glossary": "lead-time", "good": "down" },
+    { "name": "range_units_bought", "label": "Seasonal units bought", "format": "integer", "type": "sum", "fact": "ranges", "expr": "f.units_bought", "time": "cumulative", "description": "Units of a seasonal range delivered so far.", "synonyms": ["the buy"] },
+    { "name": "range_units_full_price", "label": "Seasonal units sold at full price", "format": "integer", "type": "sum", "fact": "ranges", "expr": "f.units_sold_full_price", "time": "cumulative", "description": "Units of a seasonal range sold so far without a clearance price." },
+    { "name": "full_price_sell_through", "label": "Full-price sell-through", "format": "percent", "type": "ratio", "numerator": "range_units_full_price", "denominator": "range_units_bought", "description": "Of the units bought for a seasonal range, the share sold at full price.", "synonyms": ["sell-through", "sellthrough", "selling through"], "glossary": "sell-through", "good": "up" }
+  ]
+}
