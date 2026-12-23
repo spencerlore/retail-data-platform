@@ -1,0 +1,1096 @@
+[
+  {
+    "id": "offered-sales-last-week",
+    "question": "What were sales last week?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "time": {
+        "from": "2026-06-01",
+        "to": "2026-06-07"
+      }
+    },
+    "trustedSql": "select sum(net_sales) as net_sales from core.fact_sales where period_end between date '2026-06-01' and date '2026-06-07'"
+  },
+  {
+    "id": "offered-why-down-on-last-year",
+    "question": "Why were we down on last year in May?",
+    "expect": "drivers"
+  },
+  {
+    "id": "offered-why-lost-sales",
+    "question": "Why did lost sales go up last month?",
+    "expect": "drivers"
+  },
+  {
+    "id": "offered-late-suppliers",
+    "question": "Which suppliers were late last month?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "late_lines"
+      ],
+      "dimensions": [
+        "supplier"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      }
+    },
+    "trustedSql": "select s.supplier_name, sum(p.late_flag) filter (where p.date_ok) as late_lines from core.fact_po_line p left join core.dim_supplier s on s.supplier_key = p.supplier_key where p.due_date between date '2026-05-01' and date '2026-05-31' group by s.supplier_name order by late_lines desc, s.supplier_name"
+  },
+  {
+    "id": "offered-out-at-sallow-quay",
+    "question": "Which lines are out of stock at Sallow Quay?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "lines_out"
+      ],
+      "dimensions": [
+        "product"
+      ],
+      "filters": [
+        {
+          "dimension": "store",
+          "op": "in",
+          "values": [
+            "Sallow Quay"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "select d.product_name, sum(f.out_flag) filter (where f.is_ranged and f.out_flag = 1) as lines_out from mart.fact_stock_position f join core.dim_store s on s.store_key = f.store_key join core.dim_product d on d.product_key = f.product_key where s.store_name = 'Sallow Quay' and f.position_date = (select max(position_date) from mart.fact_stock_position where position_date <= date '2026-06-08') group by d.product_name order by lines_out desc, d.product_name"
+  },
+  {
+    "id": "offered-why-markdowns",
+    "question": "Why did markdowns go up last quarter?",
+    "expect": "drivers"
+  },
+  {
+    "id": "offered-top-products",
+    "question": "Top 10 products by sales this year",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "dimensions": [
+        "product"
+      ],
+      "time": {
+        "from": "2026-01-01",
+        "to": "2026-06-08"
+      },
+      "orderBy": [
+        {
+          "field": "net_sales",
+          "dir": "desc"
+        }
+      ],
+      "limit": 10
+    },
+    "trustedSql": "select d.product_name, sum(f.net_sales) as net_sales from core.fact_sales f join core.dim_product d on d.product_key = f.product_key where f.period_end between date '2026-01-01' and date '2026-06-08' group by d.product_name order by net_sales desc, d.product_name limit 10"
+  },
+  {
+    "id": "offered-what-is-like-for-like",
+    "question": "What is like-for-like?",
+    "expect": "definition"
+  },
+  {
+    "id": "story-lost-sales-by-supplier",
+    "question": "Lost sales by supplier in May 2026",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "lost_sales"
+      ],
+      "dimensions": [
+        "supplier"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      }
+    },
+    "trustedSql": "select s.supplier_name, sum(f.lost_sales_est) as lost_sales from mart.fact_stock_position f left join core.dim_supplier s on s.supplier_key = f.supplier_key where f.position_date between date '2026-05-01' and date '2026-05-31' group by s.supplier_name order by lost_sales desc, s.supplier_name"
+  },
+  {
+    "id": "story-lost-sales-by-region",
+    "question": "Lost sales by region last month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "lost_sales"
+      ],
+      "dimensions": [
+        "region"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      }
+    },
+    "trustedSql": "select s.region, sum(f.lost_sales_est) as lost_sales from mart.fact_stock_position f left join core.dim_store s on s.store_key = f.store_key where f.position_date between date '2026-05-01' and date '2026-05-31' group by s.region order by lost_sales desc, s.region"
+  },
+  {
+    "id": "story-availability-by-week",
+    "question": "Availability by week since April",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "availability"
+      ],
+      "time": {
+        "grain": "week"
+      }
+    },
+    "trustedSql": "with weeks as (select cast(w as date) as period from generate_series(date '2026-03-30', date '2026-06-08', interval 7 day) as t(w)) select w.period, avg(f.in_stock_flag) filter (where f.is_week_end and f.is_ranged) as availability from weeks w left join mart.fact_stock_position f on cast(date_trunc('week', f.position_date) as date) = w.period and f.position_date between date '2026-04-01' and date '2026-06-08' group by w.period order by w.period"
+  },
+  {
+    "id": "story-otif-by-supplier",
+    "question": "On time in full by supplier in May 2026",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "otif"
+      ],
+      "dimensions": [
+        "supplier"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "orderBy": [
+        {
+          "field": "otif",
+          "dir": "asc"
+        }
+      ]
+    },
+    "trustedSql": "select s.supplier_name, avg(p.otif_flag) filter (where p.is_due and p.date_ok) as otif from core.fact_po_line p left join core.dim_supplier s on s.supplier_key = p.supplier_key where p.due_date between date '2026-05-01' and date '2026-05-31' group by s.supplier_name order by otif asc, s.supplier_name"
+  },
+  {
+    "id": "story-lead-time-by-drop",
+    "question": "Lead time by delivery drop for Maris Vale Nutrition in May 2026",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "supplier_lead_time"
+      ],
+      "dimensions": [
+        "delivery_drop"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "filters": [
+        {
+          "dimension": "supplier",
+          "op": "in",
+          "values": [
+            "Maris Vale Nutrition"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "select p.deliver_to, avg(p.lead_time_days) filter (where p.is_due and p.date_ok) as supplier_lead_time from core.fact_po_line p join core.dim_supplier s on s.supplier_key = p.supplier_key where s.supplier_name = 'Maris Vale Nutrition' and p.due_date between date '2026-05-01' and date '2026-05-31' group by p.deliver_to order by supplier_lead_time desc, p.deliver_to"
+  },
+  {
+    "id": "story-like-for-like-by-shop",
+    "question": "Like for like by shop in May 2026",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "lfl_growth"
+      ],
+      "dimensions": [
+        "store"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "orderBy": [
+        {
+          "field": "lfl_growth",
+          "dir": "asc"
+        }
+      ]
+    },
+    "trustedSql": "select s.store_name, sum(f.takings - f.takings_ly) filter (where f.is_lfl) / nullif(sum(f.takings_ly) filter (where f.is_lfl), 0) as lfl_growth from mart.fact_shop_day f left join core.dim_store s on s.store_key = f.store_key where f.trading_date between date '2026-05-01' and date '2026-05-31' group by s.store_name order by lfl_growth asc, s.store_name"
+  },
+  {
+    "id": "story-down-on-last-year",
+    "question": "How much were we down on last year in May?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "lfl_variance"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      }
+    },
+    "trustedSql": "select sum(takings - takings_ly) filter (where is_lfl) as lfl_variance from mart.fact_shop_day where trading_date between date '2026-05-01' and date '2026-05-31'"
+  },
+  {
+    "id": "story-bottom-shops",
+    "question": "Bottom 5 shops by like for like in May 2026",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "lfl_growth"
+      ],
+      "dimensions": [
+        "store"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "orderBy": [
+        {
+          "field": "lfl_growth",
+          "dir": "asc"
+        }
+      ],
+      "limit": 5
+    },
+    "trustedSql": "select s.store_name, sum(f.takings - f.takings_ly) filter (where f.is_lfl) / nullif(sum(f.takings_ly) filter (where f.is_lfl), 0) as lfl_growth from mart.fact_shop_day f left join core.dim_store s on s.store_key = f.store_key where f.trading_date between date '2026-05-01' and date '2026-05-31' group by s.store_name order by lfl_growth asc, s.store_name limit 5"
+  },
+  {
+    "id": "story-customers-at-hexby",
+    "question": "Customers at Hexby by week since April",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "transactions"
+      ],
+      "time": {
+        "grain": "week"
+      },
+      "filters": [
+        {
+          "dimension": "store",
+          "op": "in",
+          "values": [
+            "Hexby"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "with weeks as (select cast(w as date) as period from generate_series(date '2026-03-30', date '2026-06-08', interval 7 day) as t(w)) select w.period, sum(f.transactions) as transactions from weeks w left join (select t.* from mart.fact_shop_day t join core.dim_store s on s.store_key = t.store_key where s.store_name = 'Hexby' and t.trading_date between date '2026-04-01' and date '2026-06-08') f on cast(date_trunc('week', f.trading_date) as date) = w.period group by w.period order by w.period"
+  },
+  {
+    "id": "story-markdowns-by-range",
+    "question": "Markdowns by range in Q1 2026",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "markdown_value"
+      ],
+      "dimensions": [
+        "range"
+      ],
+      "time": {
+        "from": "2026-01-01",
+        "to": "2026-03-31"
+      }
+    },
+    "trustedSql": "select d.range, sum(f.markdown_value) as markdown_value from core.fact_sales f left join core.dim_product d on d.product_key = f.product_key where f.period_end between date '2026-01-01' and date '2026-03-31' group by d.range order by markdown_value desc, d.range"
+  },
+  {
+    "id": "story-sell-through-by-range",
+    "question": "Full-price sell-through by range",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "full_price_sell_through"
+      ],
+      "dimensions": [
+        "range"
+      ]
+    },
+    "trustedSql": "select d.range, sum(f.units_sold_full_price) / nullif(sum(f.units_bought), 0) as full_price_sell_through from mart.fact_range_week f left join core.dim_product d on d.product_key = f.product_key where f.week_ending <= date '2026-06-08' group by d.range order by full_price_sell_through desc, d.range"
+  },
+  {
+    "id": "story-sell-through-christmas",
+    "question": "Sell-through for Christmas 2025",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "full_price_sell_through"
+      ],
+      "filters": [
+        {
+          "dimension": "range",
+          "op": "in",
+          "values": [
+            "Christmas 2025"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "select sum(f.units_sold_full_price) / nullif(sum(f.units_bought), 0) as full_price_sell_through from mart.fact_range_week f join core.dim_product d on d.product_key = f.product_key where d.range = 'Christmas 2025' and f.week_ending <= date '2026-06-08'"
+  },
+  {
+    "id": "story-margin-by-department",
+    "question": "Margin by department this year",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "margin_rate"
+      ],
+      "dimensions": [
+        "department"
+      ],
+      "time": {
+        "from": "2026-01-01",
+        "to": "2026-06-08"
+      }
+    },
+    "trustedSql": "select d.department, sum(f.gross_margin) / nullif(sum(f.net_sales), 0) as margin_rate from core.fact_sales f left join core.dim_product d on d.product_key = f.product_key where f.period_end between date '2026-01-01' and date '2026-06-08' group by d.department order by margin_rate desc, d.department"
+  },
+  {
+    "id": "online-sales-last-month",
+    "question": "Online sales last month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "filters": [
+        {
+          "dimension": "channel",
+          "op": "in",
+          "values": [
+            "Online"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "select sum(f.net_sales) as net_sales from core.fact_sales f join core.dim_store s on s.store_key = f.store_key where s.channel = 'Online' and f.period_end between date '2026-05-01' and date '2026-05-31'"
+  },
+  {
+    "id": "sales-excluding-online",
+    "question": "Sales excluding Online last month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "filters": [
+        {
+          "dimension": "channel",
+          "op": "not in",
+          "values": [
+            "Online"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "select sum(f.net_sales) as net_sales from core.fact_sales f join core.dim_store s on s.store_key = f.store_key where s.channel <> 'Online' and f.period_end between date '2026-05-01' and date '2026-05-31'"
+  },
+  {
+    "id": "sales-by-department",
+    "question": "Net sales by department in May 2026",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "dimensions": [
+        "department"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      }
+    },
+    "trustedSql": "select d.department, sum(f.net_sales) as net_sales from core.fact_sales f left join core.dim_product d on d.product_key = f.product_key where f.period_end between date '2026-05-01' and date '2026-05-31' group by d.department order by net_sales desc, d.department"
+  },
+  {
+    "id": "two-filters",
+    "question": "Net sales for Dog food in the Coast region last month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "filters": [
+        {
+          "dimension": "department",
+          "op": "in",
+          "values": [
+            "Dog food"
+          ]
+        },
+        {
+          "dimension": "region",
+          "op": "in",
+          "values": [
+            "Coast"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "select sum(f.net_sales) as net_sales from core.fact_sales f join core.dim_product d on d.product_key = f.product_key join core.dim_store s on s.store_key = f.store_key where d.department = 'Dog food' and s.region = 'Coast' and f.period_end between date '2026-05-01' and date '2026-05-31'"
+  },
+  {
+    "id": "gross-margin-by-supplier",
+    "question": "Gross margin by supplier in 2026",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "gross_margin"
+      ],
+      "dimensions": [
+        "supplier"
+      ],
+      "time": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      }
+    },
+    "trustedSql": "select s.supplier_name, sum(f.gross_margin) as gross_margin from core.fact_sales f left join core.dim_supplier s on s.supplier_key = f.supplier_key where f.period_end between date '2026-01-01' and date '2026-12-31' group by s.supplier_name order by gross_margin desc, s.supplier_name"
+  },
+  {
+    "id": "renumbered-product-by-supplier",
+    "question": "Sales for Tibb's Own Chicken & Rice Adult 12kg by supplier",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "dimensions": [
+        "supplier"
+      ],
+      "filters": [
+        {
+          "dimension": "product",
+          "op": "in",
+          "values": [
+            "Tibb's Own Chicken & Rice Adult 12kg"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "select s.supplier_name, sum(f.net_sales) as net_sales from core.fact_sales f join core.dim_product d on d.product_key = f.product_key left join core.dim_supplier s on s.supplier_key = f.supplier_key where d.product_name = 'Tibb''s Own Chicken & Rice Adult 12kg' group by s.supplier_name order by net_sales desc, s.supplier_name"
+  },
+  {
+    "id": "clearance-by-month",
+    "question": "Clearance sales by month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "time": {
+        "grain": "month"
+      },
+      "filters": [
+        {
+          "dimension": "price_type",
+          "op": "in",
+          "values": [
+            "Clearance"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "with months as (select cast(m as date) as period from generate_series((select date_trunc('month', min(period_end)) from core.fact_sales), date '2026-06-01', interval 1 month) as t(m)) select m.period, sum(f.net_sales) as net_sales from months m left join core.fact_sales f on cast(date_trunc('month', f.period_end) as date) = m.period and f.price_type = 'Clearance' and f.period_end <= date '2026-06-08' group by m.period order by m.period"
+  },
+  {
+    "id": "own-label-by-month",
+    "question": "Own label sales by month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "time": {
+        "grain": "month"
+      },
+      "filters": [
+        {
+          "dimension": "brand_type",
+          "op": "in",
+          "values": [
+            "Own label"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "with months as (select cast(m as date) as period from generate_series((select date_trunc('month', min(period_end)) from core.fact_sales), date '2026-06-01', interval 1 month) as t(m)) select m.period, sum(f.net_sales) as net_sales from months m left join (select x.* from core.fact_sales x join core.dim_product d on d.product_key = x.product_key where d.brand_type = 'Own label' and x.period_end <= date '2026-06-08') f on cast(date_trunc('month', f.period_end) as date) = m.period group by m.period order by m.period"
+  },
+  {
+    "id": "seasonal-units-by-month",
+    "question": "Units sold of Seasonal by month in 2025",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "units"
+      ],
+      "time": {
+        "grain": "month",
+        "from": "2025-01-01",
+        "to": "2025-12-31"
+      },
+      "filters": [
+        {
+          "dimension": "department",
+          "op": "in",
+          "values": [
+            "Seasonal"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "with months as (select cast(m as date) as period from generate_series(date '2025-01-01', date '2025-12-01', interval 1 month) as t(m)) select m.period, sum(f.units) as units from months m left join (select x.* from core.fact_sales x join core.dim_product d on d.product_key = x.product_key where d.department = 'Seasonal' and x.period_end between date '2025-01-01' and date '2025-12-31') f on cast(date_trunc('month', f.period_end) as date) = m.period group by m.period order by m.period"
+  },
+  {
+    "id": "sales-by-format",
+    "question": "Sales by shop format last month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "dimensions": [
+        "format"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      }
+    },
+    "trustedSql": "select s.format, sum(f.net_sales) as net_sales from core.fact_sales f left join core.dim_store s on s.store_key = f.store_key where f.period_end between date '2026-05-01' and date '2026-05-31' group by s.format order by net_sales desc, s.format"
+  },
+  {
+    "id": "takings-by-region",
+    "question": "Takings by region last week",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "takings"
+      ],
+      "dimensions": [
+        "region"
+      ],
+      "time": {
+        "from": "2026-06-01",
+        "to": "2026-06-07"
+      }
+    },
+    "trustedSql": "select s.region, sum(f.takings) as takings from mart.fact_shop_day f left join core.dim_store s on s.store_key = f.store_key where f.trading_date between date '2026-06-01' and date '2026-06-07' group by s.region order by takings desc, s.region"
+  },
+  {
+    "id": "takings-against-budget",
+    "question": "Takings against budget last week",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "takings",
+        "vs_budget"
+      ],
+      "time": {
+        "from": "2026-06-01",
+        "to": "2026-06-07"
+      }
+    },
+    "trustedSql": "select sum(takings) as takings, sum(takings) / nullif(sum(budget_takings), 0) - 1 as vs_budget from mart.fact_shop_day where trading_date between date '2026-06-01' and date '2026-06-07'"
+  },
+  {
+    "id": "budget-variance-by-shop",
+    "question": "Budget variance by shop in May 2026",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "vs_budget"
+      ],
+      "dimensions": [
+        "store"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "orderBy": [
+        {
+          "field": "vs_budget",
+          "dir": "asc"
+        }
+      ]
+    },
+    "trustedSql": "select s.store_name, sum(f.takings) / nullif(sum(f.budget_takings), 0) - 1 as vs_budget from mart.fact_shop_day f left join core.dim_store s on s.store_key = f.store_key where f.trading_date between date '2026-05-01' and date '2026-05-31' group by s.store_name order by vs_budget asc, s.store_name"
+  },
+  {
+    "id": "spend-by-shop",
+    "question": "Average transaction value by shop last month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "atv"
+      ],
+      "dimensions": [
+        "store"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      }
+    },
+    "trustedSql": "select s.store_name, sum(f.takings) / nullif(sum(f.transactions), 0) as atv from mart.fact_shop_day f left join core.dim_store s on s.store_key = f.store_key where f.trading_date between date '2026-05-01' and date '2026-05-31' group by s.store_name order by atv desc, s.store_name"
+  },
+  {
+    "id": "busy-by-weekday",
+    "question": "How busy are we by day of week?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "transactions"
+      ],
+      "dimensions": [
+        "weekday"
+      ]
+    },
+    "trustedSql": "select weekday, sum(transactions) as transactions from mart.fact_shop_day where trading_date <= date '2026-06-08' group by weekday order by transactions desc, min(weekday_no), weekday"
+  },
+  {
+    "id": "takings-yesterday",
+    "question": "Takings yesterday",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "takings"
+      ],
+      "time": {
+        "from": "2026-06-07",
+        "to": "2026-06-07"
+      }
+    },
+    "trustedSql": "select sum(takings) as takings from mart.fact_shop_day where trading_date = date '2026-06-07'"
+  },
+  {
+    "id": "sales-this-month",
+    "question": "Sales this month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "time": {
+        "from": "2026-06-01",
+        "to": "2026-06-08"
+      }
+    },
+    "trustedSql": "select sum(net_sales) as net_sales from core.fact_sales where period_end between date '2026-06-01' and date '2026-06-08'"
+  },
+  {
+    "id": "stock-by-range",
+    "question": "Stock by range",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "stock_value"
+      ],
+      "dimensions": [
+        "range"
+      ]
+    },
+    "trustedSql": "select d.range, sum(f.stock_cost) as stock_value from mart.fact_stock_position f left join core.dim_product d on d.product_key = f.product_key where f.position_date = (select max(position_date) from mart.fact_stock_position where position_date <= date '2026-06-08') group by d.range order by stock_value desc, d.range"
+  },
+  {
+    "id": "cover-by-department",
+    "question": "Weeks cover by department",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "weeks_cover"
+      ],
+      "dimensions": [
+        "department"
+      ],
+      "orderBy": [
+        {
+          "field": "weeks_cover",
+          "dir": "asc"
+        }
+      ]
+    },
+    "trustedSql": "select d.department, sum(f.stock_cost) / nullif(sum(f.cost_rate_week), 0) as weeks_cover from mart.fact_stock_position f left join core.dim_product d on d.product_key = f.product_key where f.position_date = (select max(position_date) from mart.fact_stock_position where position_date <= date '2026-06-08') group by d.department order by weeks_cover asc, d.department"
+  },
+  {
+    "id": "lines-out-now",
+    "question": "How many lines are out right now?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "lines_out"
+      ]
+    },
+    "trustedSql": "select sum(out_flag) filter (where is_ranged and out_flag = 1) as lines_out from mart.fact_stock_position where position_date = (select max(position_date) from mart.fact_stock_position where position_date <= date '2026-06-08')"
+  },
+  {
+    "id": "lines-out-by-region",
+    "question": "Lines out by region",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "lines_out"
+      ],
+      "dimensions": [
+        "region"
+      ]
+    },
+    "trustedSql": "select s.region, sum(f.out_flag) filter (where f.is_ranged and f.out_flag = 1) as lines_out from mart.fact_stock_position f left join core.dim_store s on s.store_key = f.store_key where f.position_date = (select max(position_date) from mart.fact_stock_position where position_date <= date '2026-06-08') group by s.region order by lines_out desc, s.region"
+  },
+  {
+    "id": "stock-at-a-shop",
+    "question": "Stock at Hexby",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "stock_value"
+      ],
+      "filters": [
+        {
+          "dimension": "store",
+          "op": "in",
+          "values": [
+            "Hexby"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "select sum(f.stock_cost) as stock_value from mart.fact_stock_position f join core.dim_store s on s.store_key = f.store_key where s.store_name = 'Hexby' and f.position_date = (select max(position_date) from mart.fact_stock_position where position_date <= date '2026-06-08')"
+  },
+  {
+    "id": "late-by-supplier-and-drop",
+    "question": "Late lines by supplier and depot in May 2026",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "late_lines"
+      ],
+      "dimensions": [
+        "supplier",
+        "delivery_drop"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      }
+    },
+    "trustedSql": "select s.supplier_name, p.deliver_to, sum(p.late_flag) filter (where p.date_ok) as late_lines from core.fact_po_line p left join core.dim_supplier s on s.supplier_key = p.supplier_key where p.due_date between date '2026-05-01' and date '2026-05-31' group by s.supplier_name, p.deliver_to order by late_lines desc, s.supplier_name, p.deliver_to"
+  },
+  {
+    "id": "longest-phrase-lost-sales",
+    "question": "Lost sales last month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "lost_sales"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      }
+    },
+    "trustedSql": "select sum(lost_sales_est) as lost_sales from mart.fact_stock_position where position_date between date '2026-05-01' and date '2026-05-31'"
+  },
+  {
+    "id": "whole-value",
+    "question": "Sales at Sallow Quay last week",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "time": {
+        "from": "2026-06-01",
+        "to": "2026-06-07"
+      },
+      "filters": [
+        {
+          "dimension": "store",
+          "op": "in",
+          "values": [
+            "Sallow Quay"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "select sum(f.net_sales) as net_sales from core.fact_sales f join core.dim_store s on s.store_key = f.store_key where s.store_name = 'Sallow Quay' and f.period_end between date '2026-06-01' and date '2026-06-07'"
+  },
+  {
+    "id": "leading-words-of-a-value",
+    "question": "Net sales for Maris Vale last month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "filters": [
+        {
+          "dimension": "supplier",
+          "op": "in",
+          "values": [
+            "Maris Vale Nutrition"
+          ]
+        }
+      ]
+    },
+    "trustedSql": "select sum(f.net_sales) as net_sales from core.fact_sales f join core.dim_supplier s on s.supplier_key = f.supplier_key where s.supplier_name = 'Maris Vale Nutrition' and f.period_end between date '2026-05-01' and date '2026-05-31'"
+  },
+  {
+    "id": "typos",
+    "question": "avalability by regoin last month",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "availability"
+      ],
+      "dimensions": [
+        "region"
+      ],
+      "time": {
+        "from": "2026-05-01",
+        "to": "2026-05-31"
+      },
+      "orderBy": [
+        {
+          "field": "availability",
+          "dir": "asc"
+        }
+      ]
+    },
+    "trustedSql": "select s.region, avg(f.in_stock_flag) filter (where f.is_week_end and f.is_ranged) as availability from mart.fact_stock_position f left join core.dim_store s on s.store_key = f.store_key where f.position_date between date '2026-05-01' and date '2026-05-31' group by s.region order by availability asc, s.region"
+  },
+  {
+    "id": "interview-margin-weakest",
+    "question": "Where is margin weakest?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "margin_rate"
+      ],
+      "dimensions": [
+        "department"
+      ],
+      "orderBy": [
+        {
+          "field": "margin_rate",
+          "dir": "asc"
+        }
+      ]
+    },
+    "trustedSql": "select d.department, sum(f.gross_margin) / nullif(sum(f.net_sales), 0) as margin_rate from core.fact_sales f left join core.dim_product d on d.product_key = f.product_key where f.period_end <= date '2026-06-08' group by d.department order by margin_rate asc, d.department"
+  },
+  {
+    "id": "interview-on-time",
+    "question": "Which suppliers deliver on time and in full?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "otif"
+      ],
+      "dimensions": [
+        "supplier"
+      ],
+      "orderBy": [
+        {
+          "field": "otif",
+          "dir": "asc"
+        }
+      ]
+    },
+    "trustedSql": "select s.supplier_name, avg(p.otif_flag) filter (where p.is_due and p.date_ok) as otif from core.fact_po_line p left join core.dim_supplier s on s.supplier_key = p.supplier_key where p.due_date <= date '2026-06-08' group by s.supplier_name order by otif asc, s.supplier_name"
+  },
+  {
+    "id": "interview-out-of-today",
+    "question": "What am I out of today?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "lines_out"
+      ],
+      "dimensions": [
+        "store",
+        "department"
+      ]
+    }
+  },
+  {
+    "id": "interview-sell-online",
+    "question": "How much do we sell online?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "net_sales"
+      ],
+      "dimensions": [
+        "channel"
+      ],
+      "time": {
+        "grain": "month"
+      },
+      "filters": [
+        {
+          "dimension": "channel",
+          "op": "in",
+          "values": [
+            "Online"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "interview-takings-budget-weeks",
+    "question": "Takings against budget, week by week?",
+    "expect": "result",
+    "query": {
+      "measures": [
+        "takings",
+        "budget"
+      ],
+      "time": {
+        "grain": "week"
+      }
+    }
+  },
+  {
+    "id": "why-availability",
+    "question": "Why did availability fall last month?",
+    "expect": "drivers"
+  },
+  {
+    "id": "why-two-months",
+    "question": "What drove net sales in May 2026 vs April 2026?",
+    "expect": "drivers"
+  },
+  {
+    "id": "why-shops-down",
+    "question": "Which shops are down like for like last month?",
+    "expect": "drivers"
+  },
+  {
+    "id": "meaning-availability",
+    "question": "What does availability mean?",
+    "expect": "definition"
+  },
+  {
+    "id": "meaning-markdown",
+    "question": "Define markdown",
+    "expect": "definition"
+  },
+  {
+    "id": "meaning-otif",
+    "question": "What is OTIF?",
+    "expect": "definition"
+  },
+  {
+    "id": "meaning-department-key",
+    "question": "What is a department key?",
+    "expect": "definition"
+  },
+  {
+    "id": "meaning-z-read",
+    "question": "What is the Z-read?",
+    "expect": "definition"
+  },
+  {
+    "id": "lineage-sell-through",
+    "question": "How is sell-through calculated?",
+    "expect": "lineage"
+  },
+  {
+    "id": "lineage-lost-sales",
+    "question": "Where do lost sales come from?",
+    "expect": "lineage"
+  },
+  {
+    "id": "lineage-margin",
+    "question": "What feeds margin %?",
+    "expect": "lineage"
+  },
+  {
+    "id": "not-collected-footfall",
+    "question": "What is footfall?",
+    "expect": "definition"
+  },
+  {
+    "id": "not-collected-intake-margin",
+    "question": "What is intake margin?",
+    "expect": "definition"
+  },
+  {
+    "id": "not-collected-promotions",
+    "question": "Which promotions paid for themselves?",
+    "expect": "decline"
+  },
+  {
+    "id": "open-shrinkage",
+    "question": "How much stock goes to damage and theft?",
+    "expect": "decline"
+  },
+  {
+    "id": "open-staff-hours",
+    "question": "What do we take per staff hour?",
+    "expect": "decline"
+  },
+  {
+    "id": "open-online-returns",
+    "question": "How many online orders come back?",
+    "expect": "decline"
+  },
+  {
+    "id": "decline-unknown-words",
+    "question": "What is the weather like?",
+    "expect": "decline"
+  },
+  {
+    "id": "decline-takings-by-supplier",
+    "question": "Takings by supplier",
+    "expect": "decline"
+  },
+  {
+    "id": "decline-sell-through-by-shop",
+    "question": "Sell-through by shop",
+    "expect": "decline"
+  },
+  {
+    "id": "clarify-no-measure",
+    "question": "by region",
+    "expect": "clarify"
+  },
+  {
+    "id": "clarify-part-of-a-name",
+    "question": "seasonal units",
+    "expect": "clarify"
+  }
+]

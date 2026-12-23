@@ -1,0 +1,10 @@
+[
+  { "id": "lost-sales-month", "kind": "change", "title": "Lost sales up on the month before", "measure": "lost_sales", "grain": "month", "threshold": 0.5, "by": ["supplier", "department"], "notify": "ops" },
+  { "id": "lost-sales-week", "kind": "change", "title": "Lost sales up on the week before", "measure": "lost_sales", "grain": "week", "threshold": 0.5, "by": ["supplier", "region"], "notify": "ops" },
+  { "id": "availability-low", "kind": "threshold", "title": "Availability under 95%", "measure": "availability", "op": "<", "value": 0.95, "grain": "week", "notify": "ops" },
+  { "id": "late-lines-month", "kind": "change", "title": "More order lines late than the month before", "measure": "late_lines", "grain": "month", "threshold": 0.5, "by": ["supplier"], "notify": "ops" },
+  { "id": "down-on-last-year", "kind": "change", "title": "Shops down on last year", "measure": "lfl_variance", "grain": "month", "threshold": -0.5, "by": ["store"], "notify": "md" },
+  { "id": "late-files", "kind": "freshness", "title": "Source file late", "notify": "ops" },
+  { "id": "failed-checks", "kind": "tests", "title": "Check failed", "notify": "fd" },
+  { "id": "file-problems", "kind": "loads", "title": "File problem", "notify": "fd" }
+]

@@ -1,0 +1,6 @@
+[
+  { "id": "monday-trading", "to": "md", "title": "Monday trading note", "every": "week", "measures": ["takings", "vs_budget", "lfl_growth", "net_sales", "margin_rate"], "by": ["store", "region"] },
+  { "id": "availability-note", "to": "ops", "title": "Availability note", "every": "week", "measures": ["availability", "lost_sales", "late_lines"], "by": ["supplier", "department"] },
+  { "id": "range-note", "to": "buy", "title": "Range note", "every": "week", "measures": ["full_price_sell_through", "markdown_value"], "by": ["range"] },
+  { "id": "margin-note", "to": "fd", "title": "Margin note", "every": "month", "measures": ["margin_rate", "stock_value", "net_sales", "gross_margin", "markdown_value"], "by": ["department"] }
+]
