@@ -1,0 +1,16 @@
+{
+  "name": "retail-data-platform",
+  "title": "A pet shop chain's trading numbers",
+  "company": {
+    "name": "Tibb & Marrow",
+    "kind": "regional pet supplies retailer",
+    "blurb": "A made-up pet supplies retailer with 23 shops in three regions and a website that ships from one warehouse. It sells food, treats, bedding and accessories, some of it under its own label, Tibb's Own. The company, its people, its shops and its suppliers are all invented."
+  },
+  "currency": "GBP",
+  "calendar": {
+    "start": "2024-01-01",
+    "today": "2026-06-08",
+    "end": "2026-07-05"
+  },
+  "seed": 4107
+}

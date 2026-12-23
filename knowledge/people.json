@@ -1,0 +1,32 @@
+[
+  {
+    "id": "md",
+    "name": "Odette Varnham",
+    "role": "Managing director",
+    "cares": "The week on one page against budget and last year, and which shops are really growing."
+  },
+  {
+    "id": "fd",
+    "name": "Lucan Presswell",
+    "role": "Finance director",
+    "cares": "Sales and margin that tie to the tills, and what the stock is worth in pounds."
+  },
+  {
+    "id": "buy",
+    "name": "Ines Tarrowby",
+    "role": "Head of buying",
+    "cares": "Sell-through, markdowns and margin by range and by supplier."
+  },
+  {
+    "id": "ops",
+    "name": "Garrick Skelhorn",
+    "role": "Supply chain manager",
+    "cares": "What is on the shelf, how many weeks of stock there are, and whether suppliers deliver what they promised."
+  },
+  {
+    "id": "store",
+    "name": "Bryony Athlewick",
+    "role": "Store manager, Hexby",
+    "cares": "Her shop against last year, budget and the other shops, and what she is out of."
+  }
+]

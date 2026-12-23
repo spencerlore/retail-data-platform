@@ -1,0 +1,240 @@
+[
+  {
+    "id": "sales",
+    "term": "Sales",
+    "definition": "Net sales: what customers paid for goods, before VAT, after till discounts and refunds, in the shops and on the website. A web order counts on the day it is dispatched. Shops say sales and mean takings including VAT; when the two are set side by side this is the one called sales.",
+    "aliases": ["net sales", "sales ex VAT"],
+    "owner": "fd",
+    "source": "decisions",
+    "measure": "net_sales"
+  },
+  {
+    "id": "takings",
+    "term": "Takings",
+    "definition": "What the shops' tills took for goods, including VAT: the Z-read total less gift cards sold and carrier bags. It is the figure a shop manager sees at the end of the day, and it is what the budget is set in.",
+    "aliases": ["till takings"],
+    "owner": "fd",
+    "source": "decisions",
+    "measure": "takings"
+  },
+  {
+    "id": "like-for-like",
+    "term": "Like-for-like",
+    "definition": "Takings against the same weekday 364 days earlier, counting a shop's day only when it traded on both. So a shop that opened or closed within the year drops out for the days it has nothing to compare with, and a day the shops were shut does not count against them. The website is left out. Growth is the difference as a share of last year's takings on those days.",
+    "aliases": ["LFL", "same-store", "comparable shops"],
+    "owner": "fd",
+    "source": "decisions",
+    "measure": "lfl_growth"
+  },
+  {
+    "id": "markdown",
+    "term": "Markdown",
+    "definition": "What clearance gives away: units sold at a clearance price, times the gap between the last full price and the clearance price, before VAT. A promotion or a staff discount is not a markdown; those are other price types.",
+    "aliases": ["markdowns", "clearance markdown"],
+    "owner": "buy",
+    "source": "decisions",
+    "measure": "markdown_value"
+  },
+  {
+    "id": "out-of-stock",
+    "term": "Out of stock",
+    "definition": "A line that a place is meant to stock (ranged, and still an active line) with book stock at or below zero that night. A discontinued line with nothing left is not out of stock, and neither is a seasonal line that has sold through.",
+    "aliases": ["stockout", "gap on the shelf"],
+    "owner": "ops",
+    "source": "decisions",
+    "measure": "lines_out"
+  },
+  {
+    "id": "availability",
+    "term": "Availability",
+    "definition": "Of the lines each place is meant to stock, the share that had stock on Sunday night. One line at one place on one Sunday is one count. Normal is about 97.5%.",
+    "aliases": ["on-shelf availability"],
+    "owner": "ops",
+    "source": "decisions",
+    "measure": "availability"
+  },
+  {
+    "id": "gross-margin",
+    "term": "Gross margin",
+    "definition": "Net sales less what the goods cost at the cost price in force that week. It is before supplier rebates and before stock lost to damage and theft, which sit in the ledger and are not collected here. Finance calls it front margin. Buying's intake margin is a different figure.",
+    "aliases": ["front margin"],
+    "owner": "fd",
+    "source": "decisions",
+    "measure": "gross_margin"
+  },
+  {
+    "id": "product",
+    "term": "Product",
+    "definition": "The thing on the shelf. The stock system knows it as a stock number, and gives it a new one when its supplier changes, so one product can be a chain of two stock numbers. Sales and stock are reported by product; the supplier is whoever supplied the stock number that was sold.",
+    "aliases": ["stock number", "SKU chain"],
+    "owner": "buy",
+    "source": "decisions"
+  },
+  {
+    "id": "sell-through",
+    "term": "Sell-through",
+    "definition": "Units sold at full price as a share of units bought. It is only worked out for the one-buy seasonal ranges, never for the core range, and units sold on clearance do not count towards it.",
+    "aliases": ["full-price sell-through"],
+    "owner": "buy",
+    "source": "decisions",
+    "measure": "full_price_sell_through"
+  },
+  {
+    "id": "otif",
+    "term": "On time in full",
+    "definition": "An order line received in full on or before the date the supplier promised. Suppliers say on time and mean it left them that day; here it means it was booked in. A line delivered short and topped up later is late.",
+    "aliases": ["OTIF"],
+    "owner": "ops",
+    "source": "decisions",
+    "measure": "otif"
+  },
+  {
+    "id": "z-read",
+    "term": "Z-read",
+    "definition": "The end of day report each till prints: everything it took, including VAT, gift cards sold and carrier bags, after refunds, with the number of transactions. One row per shop per day.",
+    "aliases": ["Z read", "end of day report"],
+    "owner": "fd",
+    "source": "interviews/fd"
+  },
+  {
+    "id": "ex-vat",
+    "term": "Ex VAT",
+    "definition": "With VAT taken off at the line's own rate. Most lines carry 20%; wild bird food carries none, so dividing everything by 1.2 gives the wrong answer.",
+    "aliases": ["excluding VAT", "before VAT"],
+    "owner": "fd",
+    "source": "interviews/fd"
+  },
+  {
+    "id": "customers",
+    "term": "Customers",
+    "definition": "Till transactions in the shops. One transaction is one customer at the till, whoever came in with them. There are no door counters, so nothing counts people who came in and did not buy.",
+    "aliases": ["transactions"],
+    "owner": "store",
+    "source": "interviews/store",
+    "measure": "transactions"
+  },
+  {
+    "id": "atv",
+    "term": "ATV",
+    "definition": "Average transaction value: takings divided by transactions, including VAT.",
+    "aliases": ["average transaction value"],
+    "owner": "store",
+    "source": "interviews/store",
+    "measure": "atv"
+  },
+  {
+    "id": "budget",
+    "term": "Budget",
+    "definition": "The takings each shop is budgeted to make each week, including VAT. Set each December at last year's level plus two and a half percent. The website has no weekly budget.",
+    "owner": "fd",
+    "source": "interviews/md",
+    "measure": "budget"
+  },
+  {
+    "id": "cover",
+    "term": "Cover",
+    "definition": "Weeks of stock: stock at cost divided by what a week's sales cost at the rate lines have been selling over the last four weeks.",
+    "aliases": ["weeks' cover"],
+    "owner": "ops",
+    "source": "interviews/ops",
+    "measure": "weeks_cover"
+  },
+  {
+    "id": "book-stock",
+    "term": "Book stock",
+    "definition": "What the stock system says is there, in units. It goes below zero when goods are sold before they are booked in, and it jumps on stocktake nights when it is set to what was counted. Stock at cost values it at the cost price, with anything below zero counted as nothing.",
+    "aliases": ["stock on the book"],
+    "owner": "ops",
+    "source": "interviews/ops",
+    "measure": "stock_value"
+  },
+  {
+    "id": "rate-of-sale",
+    "term": "Rate of sale",
+    "definition": "Units a day a product sells at one place, over the four whole weeks before the week in question. It follows the product, so a line that was renumbered keeps the rate of the number it replaced. While a line is out, the rate from the last Sunday it was in stock is used.",
+    "aliases": ["ROS"],
+    "owner": "ops",
+    "source": "decisions"
+  },
+  {
+    "id": "lost-sales",
+    "term": "Lost sales",
+    "definition": "An estimate of what the gaps cost. For each line out of stock on a Sunday night: its rate of sale, times seven, at the full price before VAT. Out that night counts as out all week. Some of those customers will have bought something else, so it is a ceiling more than a count.",
+    "aliases": ["sales lost"],
+    "owner": "ops",
+    "source": "decisions",
+    "measure": "lost_sales"
+  },
+  {
+    "id": "lead-time",
+    "term": "Lead time",
+    "definition": "Days from raising an order line to booking the goods in. A line still outstanding counts up to the latest day there is data for, so a supplier cannot look quick by not delivering.",
+    "aliases": ["supplier lead time"],
+    "owner": "ops",
+    "source": "interviews/ops",
+    "measure": "supplier_lead_time"
+  },
+  {
+    "id": "ranged",
+    "term": "Ranged",
+    "definition": "A line is ranged at a place when that place is meant to stock it. Bigger shops range more of the core range. A seasonal line stops being ranged at a shop when the shop has sold its last one.",
+    "owner": "ops",
+    "source": "interviews/ops"
+  },
+  {
+    "id": "department-key",
+    "term": "Department key",
+    "definition": "A till button that rings a sale to a department without scanning a product: DK01 to DK07. About one and a half percent of takings goes through them. The sale is real but the stock system never hears which line left the shelf, which is the main reason book stock drifts.",
+    "aliases": ["dept key"],
+    "owner": "ops",
+    "source": "interviews/ops"
+  },
+  {
+    "id": "promotion",
+    "term": "Promotion",
+    "definition": "A price cut for a set time, taken off at the till. The till marks a line as sold on promotion but not which promotion it was, and the promotion calendar lives in slide decks. So sales at promotion prices can be counted, and whether a given promotion paid for itself cannot.",
+    "aliases": ["promo", "offer"],
+    "owner": "buy",
+    "source": "interviews/buy"
+  },
+  {
+    "id": "shrinkage",
+    "term": "Shrinkage",
+    "definition": "Stock lost to damage, theft and miscounts. It is written off through stock adjustments, and the stock system does not export adjustments, so it is not collected here.",
+    "aliases": ["shrink", "stock loss"],
+    "owner": "ops",
+    "source": "interviews/ops"
+  },
+  {
+    "id": "rebate",
+    "term": "Rebate",
+    "definition": "Money a supplier pays back at the end of a period for hitting a volume. Rebates are booked in the ledger, not against a product, so margin here is before them.",
+    "aliases": ["supplier rebate", "retro"],
+    "owner": "fd",
+    "source": "interviews/fd"
+  },
+  {
+    "id": "intake-margin",
+    "term": "Intake margin",
+    "definition": "The margin buying expects when a line is bought: full shelf price less cost, as a share of the shelf price. It ignores discounts and clearance. It is in buying's own sheets and is not collected here; the margin reported is what was actually made.",
+    "aliases": ["buying margin"],
+    "owner": "buy",
+    "source": "interviews/buy"
+  },
+  {
+    "id": "footfall",
+    "term": "Footfall",
+    "definition": "People coming through the door. No shop has a door counter, so there is no footfall figure. Transactions count the customers who bought something, which is not the same thing.",
+    "aliases": ["door count", "visitors"],
+    "owner": "store",
+    "source": "interviews/store"
+  },
+  {
+    "id": "staff-hours",
+    "term": "Staff hours",
+    "definition": "Hours worked in each shop. They are kept on paper timesheets and keyed for payroll by an outside firm, so there is nothing to set takings against.",
+    "aliases": ["labour hours", "hours worked"],
+    "owner": "store",
+    "source": "interviews/store"
+  }
+]
